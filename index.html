@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>There is / There are Jungle Game</title>
+<style>
+  :root{
+    --jungle-dark:#0b3d24;
+    --jungle:#146b3a;
+    --jungle-light:#2e9e5b;
+    --leaf:#5fce7c;
+    --sand:#f4e6c1;
+    --wood:#7a4a2b;
+    --wood-dark:#5c3720;
+    --gold:#f2b705;
+    --red:#d64545;
+    --sky:#bfe6e0;
+    --white:#fffef6;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Trebuchet MS', 'Segoe UI', sans-serif;
+    background:radial-gradient(circle at top, #1c6b3f 0%, var(--jungle-dark) 70%);
+    color:var(--white);
+    min-height:100vh;
+    padding-bottom:40px;
+  }
+  header{
+    text-align:center;
+    padding:22px 12px 10px;
+  }
+  header h1{
+    margin:0;
+    font-size:clamp(1.4rem, 4vw, 2.4rem);
+    color:var(--gold);
+    text-shadow:2px 2px 0 var(--jungle-dark), 0 0 18px rgba(0,0,0,.4);
+    letter-spacing:1px;
+  }
+  header p{
+    margin:6px auto 0;
+    max-width:640px;
+    color:var(--sand);
+    font-size:clamp(.85rem, 2vw, 1rem);
+  }
+
+  .toolbar{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:10px;
+    margin:14px auto;
+    max-width:900px;
+    padding:0 12px;
+  }
+  .btn{
+    border:none;
+    border-radius:10px;
+    padding:9px 16px;
+    font-size:.9rem;
+    font-weight:bold;
+    cursor:pointer;
+    background:var(--wood);
+    color:var(--white);
+    box-shadow:0 3px 0 var(--wood-dark);
+    transition:transform .1s;
+  }
+  .btn:hover{transform:translateY(-1px);}
+  .btn:active{transform:translateY(2px); box-shadow:0 1px 0 var(--wood-dark);}
+  .btn.gold{background:var(--gold); color:#3a2a00; box-shadow:0 3px 0 #a67c00;}
+
+  details.instructions{
+    max-width:820px;
+    margin:0 auto 14px;
+    background:rgba(0,0,0,.25);
+    border:2px solid var(--jungle-light);
+    border-radius:12px;
+    padding:10px 16px;
+  }
+  details.instructions summary{
+    cursor:pointer;
+    font-weight:bold;
+    color:var(--gold);
+    font-size:1rem;
+  }
+  details.instructions ul{margin:10px 0 4px; padding-left:20px; font-size:.9rem; line-height:1.5;}
+  .legend{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    margin-top:10px;
+    font-size:.85rem;
+  }
+  .legend span{
+    background:rgba(255,255,255,.08);
+    padding:4px 8px;
+    border-radius:8px;
+  }
+
+  .stats{
+    max-width:820px;
+    margin:0 auto 16px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:10px;
+    background:rgba(0,0,0,.3);
+    border-radius:12px;
+    padding:10px 18px;
+    border:2px solid var(--jungle-light);
+  }
+  .stats .lives{font-size:1.2rem;}
+  .stats .score, .stats .pos{font-size:.95rem; font-weight:bold;}
+
+  .board-wrap{
+    max-width:900px;
+    margin:0 auto;
+    padding:0 10px;
+    overflow-x:auto;
+  }
+  .board{
+    display:grid;
+    grid-template-columns:repeat(10, minmax(44px,1fr));
+    gap:5px;
+    background:linear-gradient(160deg,var(--jungle) 0%, var(--jungle-dark) 100%);
+    border:6px solid var(--wood);
+    border-radius:16px;
+    padding:10px;
+    min-width:560px;
+  }
+  .tile{
+    position:relative;
+    aspect-ratio:1/1;
+    background:var(--sand);
+    color:#3a2a00;
+    border-radius:8px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    font-size:.7rem;
+    font-weight:bold;
+    box-shadow:inset 0 0 0 2px rgba(0,0,0,.15);
+  }
+  .tile.house{background:#ffd9a0;}
+  .tile.school{background:#a7d8ff;}
+  .tile.city{background:#c9f2b0;}
+  .tile.deco{background:#dff5cf; color:#2a5a2a;}
+  .tile.meta{background:linear-gradient(135deg,#f2b705,#d64545); color:#fff;}
+  .tile .num{position:absolute; top:2px; left:4px; font-size:.6rem; opacity:.65;}
+  .tile .icon{font-size:1.3rem; line-height:1;}
+  .tile .token{
+    position:absolute;
+    bottom:-6px;
+    font-size:1.4rem;
+    filter:drop-shadow(0 2px 2px rgba(0,0,0,.5));
+    transition:all .25s ease;
+  }
+
+  .dice-area{
+    max-width:820px;
+    margin:18px auto;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:10px;
+  }
+  .dice{
+    width:64px;
+    height:64px;
+    background:var(--white);
+    color:#222;
+    border-radius:12px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:2rem;
+    font-weight:bold;
+    box-shadow:0 4px 0 #999;
+  }
+  .dice.rolling{animation:shake .5s infinite;}
+  @keyframes shake{
+    0%{transform:rotate(0deg);}
+    25%{transform:rotate(-8deg);}
+    75%{transform:rotate(8deg);}
+    100%{transform:rotate(0deg);}
+  }
+
+  .toast{
+    position:fixed;
+    top:16px;
+    left:50%;
+    transform:translateX(-50%);
+    background:var(--jungle-dark);
+    border:2px solid var(--gold);
+    color:var(--white);
+    padding:10px 20px;
+    border-radius:10px;
+    font-weight:bold;
+    z-index:60;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .3s, top .3s;
+    text-align:center;
+    max-width:90%;
+  }
+  .toast.show{opacity:1; top:26px;}
+
+  .overlay{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.72);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    z-index:50;
+    padding:16px;
+  }
+  .overlay.hidden{display:none;}
+  .modal{
+    background:var(--white);
+    color:#2a2a2a;
+    border-radius:16px;
+    padding:24px;
+    max-width:480px;
+    width:100%;
+    text-align:center;
+    border:6px solid var(--wood);
+    box-shadow:0 10px 30px rgba(0,0,0,.5);
+  }
+  .modal .badge{
+    display:inline-block;
+    padding:4px 12px;
+    border-radius:20px;
+    font-size:.8rem;
+    font-weight:bold;
+    margin-bottom:10px;
+    color:#fff;
+  }
+  .badge.house{background:#e08a2b;}
+  .badge.school{background:#2b7ce0;}
+  .badge.city{background:#3fae4b;}
+  .badge.mood{margin-left:6px;}
+  .badge.mood.aff{background:#2e9e3a;}
+  .badge.mood.neg{background:#c23b3b;}
+  .badge.mood.int{background:#7b4fc9;}
+
+  .modal .scene{font-size:2.4rem; margin:6px 0 14px; letter-spacing:4px;}
+  .modal .prompt{font-size:1.15rem; font-weight:bold; margin-bottom:16px; line-height:1.4;}
+  .modal .options{display:flex; flex-direction:column; gap:10px; margin-bottom:10px;}
+  .opt-btn{
+    border:2px solid var(--jungle);
+    background:var(--white);
+    color:var(--jungle-dark);
+    padding:10px 14px;
+    border-radius:10px;
+    font-size:1rem;
+    font-weight:bold;
+    cursor:pointer;
+  }
+  .opt-btn:hover{background:#e8f7ec;}
+  .opt-btn.correct{background:#c8f2c8; border-color:#2e9e2e;}
+  .opt-btn.wrong{background:#f8caca; border-color:#c23b3b;}
+
+  .fill-row{display:flex; gap:8px; justify-content:center; margin-bottom:10px;}
+  .fill-row input{
+    flex:1;
+    max-width:180px;
+    padding:10px;
+    font-size:1rem;
+    border-radius:8px;
+    border:2px solid var(--jungle);
+    text-align:center;
+  }
+  .feedback{min-height:26px; font-weight:bold; margin-top:6px;}
+  .feedback.ok{color:#1f8a2b;}
+  .feedback.bad{color:#c23b3b;}
+
+  .end-modal h2{margin-top:0;}
+  .end-modal p{font-size:1rem;}
+
+  footer{
+    text-align:center;
+    color:rgba(255,255,255,.55);
+    font-size:.75rem;
+    margin-top:30px;
+    padding:0 10px;
+  }
+
+  @media (max-width:480px){
+    .board{grid-template-columns:repeat(10, minmax(34px,1fr)); min-width:400px;}
+    .tile .icon{font-size:.85rem;}
+    .tile .num{font-size:.5rem;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🌴 There is / There are Jungle Game 🌴</h1>
+  <p>A board game to practice <strong>there is</strong> and <strong>there are</strong> with house 🏠, school 🏫 and city 🏙️ vocabulary. Roll the dice and move through the jungle!</p>
+</header>
+
+<details class="instructions" open>
+  <summary>📖 How to play</summary>
+  <ul>
+    <li>Click <strong>Roll the dice</strong>. Your piece 🧭 moves forward on the path.</li>
+    <li>When you land on a <strong>House, School or City</strong> square, a question appears. Answer it to continue.</li>
+    <li>There are <strong>30 questions</strong> in the game. Your score is always out of <strong>100</strong>. Answer all 30 correctly to get <strong>100 points</strong>!</li>
+    <li>You have <strong>3 lives ❤️</strong>. A wrong answer takes away one life. If you have 0 lives, the game ends. You can play again.</li>
+    <li>Green squares 🌴 are just jungle path — no questions there, keep walking!</li>
+    <li>Reach square 🏆 <strong>FINISH</strong> to end the game!</li>
+  </ul>
+  <div class="legend">
+    <span>🏠 House</span>
+    <span>🏫 School</span>
+    <span>🏙️ City</span>
+    <span>🌴 Jungle path</span>
+    <span>🏆 Finish</span>
+  </div>
+</details>
+
+<div class="stats">
+  <div class="lives">Lives: <span id="livesDisplay">❤️❤️❤️</span></div>
+  <div class="score">Score: <span id="scoreDisplay">0</span> / 100</div>
+  <div class="pos">Square: <span id="posDisplay">0</span> / <span id="posMax">50</span></div>
+</div>
+
+<div class="board-wrap">
+  <div class="board" id="board"></div>
+</div>
+
+<div class="dice-area">
+  <div class="dice" id="dice">🎲</div>
+  <button class="btn gold" id="rollBtn">🎲 Roll the dice</button>
+</div>
+
+<div class="toolbar">
+  <button class="btn" id="restartBtn">🔄 Restart game</button>
+</div>
+
+<footer>Made to practice <em>there is / there are</em> — house, school and city vocabulary. IED Instituto Técnico Laureano Gómez, Engativá, Bogotá. Level: 6th grade.</footer>
+
+<div class="toast" id="toast"></div>
+
+<div class="overlay hidden" id="questionOverlay">
+  <div class="modal">
+    <div class="badge" id="qBadge">Category</div>
+    <div class="badge mood" id="qMood">Mood</div>
+    <div class="scene" id="qScene"></div>
+    <div class="prompt" id="qPrompt"></div>
+    <div class="options" id="qOptions"></div>
+    <div class="fill-row" id="qFillRow" style="display:none;">
+      <input type="text" id="qFillInput" placeholder="is / are" maxlength="10">
+      <button class="btn gold" id="qFillCheck">Check</button>
+    </div>
+    <div class="feedback" id="qFeedback"></div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="endOverlay">
+  <div class="modal end-modal">
+    <h2 id="endTitle"></h2>
+    <p id="endText"></p>
+    <button class="btn gold" id="playAgainBtn">🔁 Play again</button>
+  </div>
+</div>
+
+<script>
+(function(){
+
+  // ---------- QUESTION BANK ----------
+  const QUESTIONS = {
+    house: [
+      {type:'mc-aff', scene:'🏢🛗', prompt:'___ an elevator in this apartment building.', options:['There is','There are'], answer:'There is'},
+      {type:'fill-aff', scene:'🛋️', prompt:'There ___ a sofa in the living room.', answer:'is'},
+      {type:'mc-int', scene:'🅿️🚗', prompt:'___ a parking lot in your apartment building?', options:['Is there','Are there'], answer:'Is there'},
+      {type:'mc-aff', scene:'🪟🪟🪟', prompt:'___ three windows in the kitchen.', options:['There is','There are'], answer:'There are'},
+      {type:'fill-aff', scene:'🛏️🛏️', prompt:'There ___ two beds in the bedroom.', answer:'are'},
+      {type:'mc-int', scene:'🌳🏡', prompt:'___ a garden in this house?', options:['Is there','Are there'], answer:'Is there'},
+      {type:'mc-aff', scene:'🏢', prompt:'___ a balcony in this apartment.', options:['There is','There are'], answer:'There is'},
+      {type:'fill-aff', scene:'📺', prompt:'There ___ a television in the living room.', answer:'is'},
+      {type:'mc-neg', scene:'🚗🏠 ❌', prompt:'___ a garage in this house.', options:["There isn't","There aren't"], answer:"There isn't"},
+      {type:'mc-aff', scene:'🪴🪴🪴', prompt:'___ three plants on the balcony.', options:['There is','There are'], answer:'There are'},
+      {type:'fill-aff', scene:'🧺', prompt:'There ___ a washing machine in the kitchen.', answer:'is'},
+      {type:'mc-int', scene:'🛗', prompt:'___ an elevator in your building?', options:['Is there','Are there'], answer:'Is there'},
+      {type:'mc-aff', scene:'🚪🚪', prompt:'___ two doors in the apartment.', options:['There is','There are'], answer:'There are'},
+      {type:'fill-aff', scene:'🪞', prompt:'There ___ a mirror in the bathroom.', answer:'is'},
+      {type:'mc-aff', scene:'🧊', prompt:'___ a refrigerator in the kitchen.', options:['There is','There are'], answer:'There is'},
+      {type:'fill-aff', scene:'🍽️', prompt:'There ___ a table in the dining room.', answer:'is'},
+      {type:'mc-int', scene:'📶', prompt:'___ wifi in your apartment?', options:['Is there','Are there'], answer:'Is there'},
+      {type:'mc-aff', scene:'🪜🪜', prompt:'___ stairs in this building.', options:['There is','There are'], answer:'There are'},
+      {type:'fill-aff', scene:'🐕', prompt:'There ___ a dog at home.', answer:'is'},
+      {type:'mc-int', scene:'🧦🧦', prompt:'___ clothes in the closet?', options:['Is there','Are there'], answer:'Are there'},
+      {type:'mc-aff', scene:'🚿', prompt:'___ a shower in the bathroom.', options:['There is','There are'], answer:'There is'},
+      {type:'fill-aff', scene:'🪟🪟', prompt:'There ___ two windows in the bedroom.', answer:'are'},
+      {type:'mc-neg', scene:'🐟 ❌', prompt:'___ a fish tank in the living room.', options:["There isn't","There aren't"], answer:"There isn't"},
+      {type:'mc-aff', scene:'🧺🧺', prompt:'___ many clothes in the laundry area.', options:['There is','There are'], answer:'There are'},
+      {type:'mc-aff', scene:'🚰', prompt:'___ a sink in the kitchen.', options:['There is','There are'], answer:'There is'},
+      {type:'mc-aff', scene:'🍳🍳🍳', prompt:'___ three pans in the kitchen.', options:['There is','There are'], answer:'There are'},
+      {type:'mc-aff', scene:'📚📚', prompt:'___ many books on the bookshelf.', options:['There is','There are'], answer:'There are'},
+      {type:'mc-aff', scene:'💡', prompt:'___ a lamp on the study desk.', options:['There is','There are'], answer:'There is'},
+      {type:'mc-aff', scene:'🔑🔑', prompt:'___ two keys on the table.', options:['There is','There are'], answer:'There are'},
+      {type:'fill-aff', scene:'🐈', prompt:'There ___ a cat in the house.', answer:'is'},
+      {type:'fill-aff', scene:'🧹', prompt:'There ___ a broom in the kitchen.', answer:'is'},
+      {type:'fill-aff', scene:'🪑🪑🪑🪑', prompt:'There ___ four chairs around the dining table.', answer:'are'},
+      {type:'fill-aff', scene:'📷', prompt:'There ___ a security camera at the entrance.', answer:'is'},
+      {type:'mc-int', scene:'📬', prompt:'___ a mailbox in your apartment building?', options:['Is there','Are there'], answer:'Is there'},
+      {type:'mc-neg', scene:'🚿🔥 ❌', prompt:'___ a water heater in the bathroom.', options:["There isn't","There aren't"], answer:"There isn't"},
+      {type:'mc-int', scene:'🧺🧺', prompt:'___ towels in the bathroom?', options:['Is there','Are there'], answer:'Are there'},
+      {type:'mc-neg', scene:'🐈 ❌', prompt:'___ a cat in this apartment.', options:["There isn't","There aren't"], answer:"There isn't"},
+      {type:'mc-neg', scene:'🏊 ❌', prompt:'___ any pools in this building.', options:["There isn't","There aren't"], answer:"There aren't"},
+      {type:'fill-neg', scene:'🚗 ❌', prompt:'There ___ a car in the parking lot.', answer:"isn't"},
+      {type:'fill-neg', scene:'🐕 ❌', prompt:'There ___ any pets in this apartment.', answer:"aren't"},
+      {type:'fill-neg', scene:'🔥 ❌', prompt:'There ___ a fireplace in this apartment.', answer:"isn't"},
+      {type:'fill-neg', scene:'🛋️ ❌', prompt:'There ___ any sofas in the bedroom.', answer:"aren't"},
+      {type:'fill-int', scene:'🛏️', prompt:'___ there a bed in the bedroom?', answer:'Is'},
+      {type:'fill-int', scene:'🪟🪟', prompt:'___ there windows in the kitchen?', answer:'Are'},
+      {type:'fill-int', scene:'🛗', prompt:'___ there an elevator in the building?', answer:'Is'},
+      {type:'fill-int', scene:'🧺🧺', prompt:'___ there clothes in the closet?', answer:'Are'}
+    ],
+    school: [
+      {type:'mc-aff', scene:'📚📚📚', prompt:'___ many books in the library.', options:['There is','There are'], answer:'There are'},
+      {type:'fill-aff', scene:'🍽️', prompt:'There ___ a restaurant in our school.', answer:'is'},
+      {type:'mc-int', scene:'🌱🥕', prompt:'___ a school garden (a huerta) in our school?', options:['Is there','Are there'], answer:'Is there'},
+      {type:'mc-aff', scene:'💻💻💻', prompt:'___ many computers in the computer room.', options:['There is','There are'], answer:'There are'},
+      {type:'fill-aff', scene:'🔬', prompt:'There ___ a biology laboratory in our school.', answer:'is'},
+      {type:'mc-int', scene:'⚽', prompt:'___ a sports court in our school?', options:['Is there','Are there'], answer:'Is there'},
+      {type:'mc-aff', scene:'🎶', prompt:'___ a music room in our school.', options:['There is','There are'], answer:'There is'},
+      {type:'fill-aff', scene:'🗣️🇬🇧', prompt:'There ___ a bilingual classroom in our school.', answer:'is'},
+      {type:'mc-int', scene:'🪑🪑', prompt:'___ bleachers next to the sports court?', options:['Is there','Are there'], answer:'Are there'},
+      {type:'mc-aff', scene:'🔧⚙️🔩', prompt:'___ three technical workshops in our school: electricity, electronics and mechanics.', options:['There is','There are'], answer:'There are'},
+      {type:'fill-aff', scene:'🏃', prompt:'There ___ a big patio in our school.', answer:'is'},
+      {type:'mc-int', scene:'🖥️', prompt:'___ a computer room in our school?', options:['Is there','Are there'], answer:'Is there'},
+      {type:'mc-aff', scene:'🪑🪑🪑', prompt:'___ many bleachers around the sports court.', options:['There is','There are'], answer:'There are'},
+      {type:'fill-aff', scene:'🥕🌱', prompt:'There ___ a school garden behind the workshops.', answer:'is'},
+      {type:'mc-aff', scene:'📝⬜', prompt:'___ a whiteboard in the classroom.', options:['There is','There are'], answer:'There is'},
+      {type:'fill-aff', scene:'🔔', prompt:'There ___ a bell in the school.', answer:'is'},
+      {type:'mc-int', scene:'🧑‍💼', prompt:"___ a coordinator's office in the school?", options:['Is there','Are there'], answer:'Is there'},
+      {type:'mc-aff', scene:'🎒🎒🎒', prompt:'___ many backpacks in the classroom.', options:['There is','There are'], answer:'There are'},
+      {type:'fill-aff', scene:'👕', prompt:'There ___ a school uniform in my backpack.', answer:'is'},
+      {type:'mc-int', scene:'🧑‍🤝‍🧑', prompt:'___ many classmates in your classroom?', options:['Is there','Are there'], answer:'Are there'},
+      {type:'mc-aff', scene:'⏰', prompt:'___ a clock in the classroom.', options:['There is','There are'], answer:'There is'},
+      {type:'fill-aff', scene:'🍎', prompt:'There ___ a teacher in the classroom.', answer:'is'},
+      {type:'mc-int', scene:'🍔', prompt:'___ a line at the restaurant at recess?', options:['Is there','Are there'], answer:'Is there'},
+      {type:'mc-aff', scene:'📓📓', prompt:'___ many notebooks in my backpack.', options:['There is','There are'], answer:'There are'},
+      {type:'mc-neg', scene:'🏊 ❌', prompt:'___ a swimming pool in our school.', options:["There isn't","There aren't"], answer:"There isn't"},
+      {type:'mc-neg', scene:'🎨 ❌', prompt:'___ an art room in our school.', options:["There isn't","There aren't"], answer:"There isn't"},
+      {type:'mc-neg', scene:'🚗 ❌', prompt:'___ a parking lot for students in our school.', options:["There isn't","There aren't"], answer:"There isn't"},
+      {type:'mc-neg', scene:'🎭 ❌', prompt:'___ a theater in our school.', options:["There isn't","There aren't"], answer:"There isn't"},
+      {type:'mc-neg', scene:'🛗 ❌', prompt:'___ any elevators in our school.', options:["There isn't","There aren't"], answer:"There aren't"},
+      {type:'fill-neg', scene:'🏊 ❌', prompt:'There ___ a swimming pool in our school.', answer:"isn't"},
+      {type:'fill-neg', scene:'🎨 ❌', prompt:'There ___ an art room in our school.', answer:"isn't"},
+      {type:'fill-neg', scene:'🛗 ❌', prompt:'There ___ any elevators in our school.', answer:"aren't"},
+      {type:'fill-neg', scene:'🎭 ❌', prompt:'There ___ a theater in our school.', answer:"isn't"},
+      {type:'fill-int', scene:'📚', prompt:'___ there a library in our school?', answer:'Is'},
+      {type:'fill-int', scene:'💻💻', prompt:'___ there computers in the computer room?', answer:'Are'},
+      {type:'fill-int', scene:'🔬', prompt:'___ there a biology laboratory in our school?', answer:'Is'},
+      {type:'fill-int', scene:'🪑🪑', prompt:'___ there bleachers next to the sports court?', answer:'Are'}
+    ],
+    city: [
+      {type:'mc-aff', scene:'🚌🚌', prompt:'___ many buses at Portal 80.', options:['There is','There are'], answer:'There are'},
+      {type:'fill-aff', scene:'⚽', prompt:'There ___ a football field at 7 Canchas.', answer:'is'},
+      {type:'mc-int', scene:'🦆', prompt:'___ a wetland (humedal) near your school?', options:['Is there','Are there'], answer:'Is there'},
+      {type:'mc-aff', scene:'🚏🚏🚏', prompt:'___ three bus stops near Portal 80.', options:['There is','There are'], answer:'There are'},
+      {type:'fill-aff', scene:'🌳', prompt:'There ___ a park in Ciudad Bachué.', answer:'is'},
+      {type:'mc-int', scene:'🐦', prompt:'___ birds at the Juan Amarillo wetland?', options:['Is there','Are there'], answer:'Are there'},
+      {type:'mc-aff', scene:'⚽⚽⚽⚽⚽⚽⚽', prompt:"___ seven football courts at '7 Canchas'.", options:['There is','There are'], answer:'There are'},
+      {type:'fill-aff', scene:'🚉', prompt:'There ___ a TransMilenio station at Portal 80.', answer:'is'},
+      {type:'mc-neg', scene:'🏊 ❌', prompt:'___ a swimming pool at Parque Ciudad Bachué.', options:["There isn't","There aren't"], answer:"There isn't"},
+      {type:'mc-aff', scene:'🚴🚴', prompt:'___ many cyclists in the park.', options:['There is','There are'], answer:'There are'},
+      {type:'fill-aff', scene:'🦢', prompt:'There ___ a wetland called Juan Amarillo.', answer:'is'},
+      {type:'mc-int', scene:'🌳🌳', prompt:'___ trees in Ciudad Bachué park?', options:['Is there','Are there'], answer:'Are there'},
+      {type:'mc-aff', scene:'🚌🚉', prompt:'___ a big TransMilenio portal called Portal 80.', options:['There is','There are'], answer:'There is'},
+      {type:'fill-aff', scene:'⚽', prompt:"There ___ a sports complex called '7 Canchas' near the school.", answer:'is'},
+      {type:'mc-aff', scene:'🚍🚍', prompt:'___ many SITP buses on the street.', options:['There is','There are'], answer:'There are'},
+      {type:'fill-aff', scene:'🏪', prompt:'There ___ a corner store near the school.', answer:'is'},
+      {type:'mc-int', scene:'🥖', prompt:'___ a bakery near Portal 80?', options:['Is there','Are there'], answer:'Is there'},
+      {type:'mc-aff', scene:'💊💊', prompt:'___ two pharmacies in the neighborhood.', options:['There is','There are'], answer:'There are'},
+      {type:'fill-aff', scene:'🛒', prompt:'There ___ a supermarket near the park.', answer:'is'},
+      {type:'mc-int', scene:'🚲', prompt:'___ bikes on the ciclovía on Sunday?', options:['Is there','Are there'], answer:'Are there'},
+      {type:'mc-aff', scene:'🚦🚦🚦', prompt:'___ three traffic lights on this avenue.', options:['There is','There are'], answer:'There are'},
+      {type:'fill-aff', scene:'📚', prompt:'There ___ a public library in Engativá.', answer:'is'},
+      {type:'mc-neg', scene:'🛹 ❌', prompt:'___ a skate park in Ciudad Bachué.', options:["There isn't","There aren't"], answer:"There isn't"},
+      {type:'mc-aff', scene:'⛪', prompt:'___ a church near the neighborhood.', options:['There is','There are'], answer:'There is'},
+      {type:'mc-neg', scene:'🚇 ❌', prompt:'___ a metro (subway) in Bogotá.', options:["There isn't","There aren't"], answer:"There isn't"},
+      {type:'mc-neg', scene:'🏖️ ❌', prompt:'___ a beach in Bogotá.', options:["There isn't","There aren't"], answer:"There isn't"},
+      {type:'mc-neg', scene:'🎡 ❌', prompt:'___ any amusement parks in Ciudad Bachué.', options:["There isn't","There aren't"], answer:"There aren't"},
+      {type:'fill-neg', scene:'🚇 ❌', prompt:'There ___ a metro (subway) in Bogotá.', answer:"isn't"},
+      {type:'fill-neg', scene:'🏖️ ❌', prompt:'There ___ a beach in Bogotá.', answer:"isn't"},
+      {type:'fill-neg', scene:'🎡 ❌', prompt:'There ___ any amusement parks in Ciudad Bachué.', answer:"aren't"},
+      {type:'fill-neg', scene:'🦁 ❌', prompt:'There ___ a zoo in Ciudad Bachué.', answer:"isn't"},
+      {type:'fill-int', scene:'🚌', prompt:'___ there a bus stop at Portal 80?', answer:'Is'},
+      {type:'fill-int', scene:'⚽⚽', prompt:"___ there football courts at '7 Canchas'?", answer:'Are'},
+      {type:'fill-int', scene:'🌳', prompt:'___ there a park in Ciudad Bachué?', answer:'Is'},
+      {type:'fill-int', scene:'🦆', prompt:'___ there birds at the Juan Amarillo wetland?', answer:'Are'}
+    ]
+  };
+
+  const CATEGORY_ICON = {house:'🏠', school:'🏫', city:'🏙️'};
+  const CATEGORY_LABEL = {house:'House', school:'School', city:'City'};
+  // Each question type is "<format>-<mood>": format is mc (multiple choice)
+  // or fill (type the word); mood is aff (affirmative), neg (negative) or
+  // int (interrogative/question).
+  const MOOD_LABEL = {aff:'Affirmative ✅', neg:'Negative 🚫', int:'Question ❓'};
+  const TOTAL_TILES = 50;          // fixed path length (not affected by the dice)
+  const QUESTION_COUNT = 30;       // always exactly 30 questions per game
+  const DECO_ICONS = ['🌺','🐒','🦜','🍌','🌴'];
+
+  // Shuffle helper (defined early — used by buildBoard below too)
+  function shuffle(arr){
+    const a = arr.slice();
+    for(let i=a.length-1;i>0;i--){
+      const j = Math.floor(Math.random()*(i+1));
+      [a[i],a[j]] = [a[j],a[i]];
+    }
+    return a;
+  }
+
+  // Pools per category (queue of shuffled questions, refill when empty)
+  let pools = {};
+  function refillPool(cat){
+    pools[cat] = shuffle(QUESTIONS[cat]);
+  }
+  function drawQuestion(cat){
+    if(!pools[cat] || pools[cat].length===0) refillPool(cat);
+    return pools[cat].pop();
+  }
+
+  // Build board tile definitions 1..50.
+  // Tiles 1-49 are evenly filled with exactly QUESTION_COUNT (30) question
+  // tiles and the rest jungle decoration tiles, spaced out automatically —
+  // so every game always has exactly 30 questions, no matter what the dice
+  // shows. A perfect game (30/30 correct) always equals 100 points. Tile 50
+  // is always FINISH. The category assigned to each question tile (house /
+  // school / city) is shuffled fresh every time this runs, so the order the
+  // questions appear in is different every time the game starts.
+  function buildBoard(){
+    const board = {};
+    const cats = ['house','school','city'];
+    const perCat = Math.floor(QUESTION_COUNT / cats.length);
+    let catSeq = [];
+    cats.forEach(c=>{ for(let k=0;k<perCat;k++) catSeq.push(c); });
+    while(catSeq.length < QUESTION_COUNT) catSeq.push(cats[catSeq.length % cats.length]);
+    catSeq = shuffle(catSeq);
+
+    let catIdx = 0;
+    let decoIdx = 0;
+
+    // Tile 1 is always a question, so the very first roll of every game
+    // shows real content right away instead of an empty "walk" tile.
+    board[1] = {type:'question', category:catSeq[catIdx]};
+    catIdx++;
+
+    // Spread the remaining questions evenly across tiles 2..(TOTAL_TILES-1)
+    // (same idea as a Bresenham line) so they land as evenly as possible,
+    // with tile TOTAL_TILES always FINISH.
+    const remainingSlots = TOTAL_TILES - 2;      // tiles 2..49 → 48 tiles
+    const remainingQuestions = QUESTION_COUNT - 1; // 29 more needed
+    for(let n=2; n<TOTAL_TILES; n++){
+      const i = n - 2; // 0-indexed among tiles 2..49
+      const isQuestion = Math.floor((i+1) * remainingQuestions / remainingSlots) > Math.floor(i * remainingQuestions / remainingSlots);
+      if(isQuestion){
+        board[n] = {type:'question', category:catSeq[catIdx]};
+        catIdx++;
+      } else {
+        board[n] = {type:'deco', icon:DECO_ICONS[decoIdx % DECO_ICONS.length]};
+        decoIdx++;
+      }
+    }
+    board[TOTAL_TILES] = {type:'finish'};
+    return board;
+  }
+  let BOARD = buildBoard();
+
+  // Visual order of tiles for the snake board (top row first).
+  // Board is COLS x ROWS = TOTAL_TILES, laid out boustrophedon-style so the
+  // path reads like a real snake/Jumanji trail.
+  const BOARD_COLS = 10;
+  const BOARD_ROWS = TOTAL_TILES / BOARD_COLS; // 50 / 10 = 5
+  function computeVisualOrder(){
+    const order = [];
+    for(let rowIdxFromBottom=BOARD_ROWS-1; rowIdxFromBottom>=0; rowIdxFromBottom--){
+      const start = rowIdxFromBottom*BOARD_COLS+1;
+      let nums = [];
+      for(let k=0;k<BOARD_COLS;k++) nums.push(start+k);
+      if(rowIdxFromBottom % 2 === 1) nums.reverse();
+      order.push(...nums);
+    }
+    return order;
+  }
+  const VISUAL_ORDER = computeVisualOrder();
+
+  // ---------- STATE ----------
+  let state = {
+    pos: 0,
+    lives: 3,
+    correct: 0,   // number of questions answered correctly so far
+    score: 0,     // derived: round(correct / QUESTION_COUNT * 100)
+    busy: false
+  };
+
+  // ---------- DOM ----------
+  const boardEl = document.getElementById('board');
+  const rollBtn = document.getElementById('rollBtn');
+  const diceEl = document.getElementById('dice');
+  const livesDisplay = document.getElementById('livesDisplay');
+  const scoreDisplay = document.getElementById('scoreDisplay');
+  const posDisplay = document.getElementById('posDisplay');
+  const toastEl = document.getElementById('toast');
+  const restartBtn = document.getElementById('restartBtn');
+
+  const questionOverlay = document.getElementById('questionOverlay');
+  const qBadge = document.getElementById('qBadge');
+  const qMood = document.getElementById('qMood');
+  const qScene = document.getElementById('qScene');
+  const qPrompt = document.getElementById('qPrompt');
+  const qOptions = document.getElementById('qOptions');
+  const qFillRow = document.getElementById('qFillRow');
+  const qFillInput = document.getElementById('qFillInput');
+  const qFillCheck = document.getElementById('qFillCheck');
+  const qFeedback = document.getElementById('qFeedback');
+
+  const endOverlay = document.getElementById('endOverlay');
+  const endTitle = document.getElementById('endTitle');
+  const endText = document.getElementById('endText');
+  const playAgainBtn = document.getElementById('playAgainBtn');
+
+  function renderBoard(){
+    boardEl.innerHTML = '';
+    VISUAL_ORDER.forEach(n=>{
+      const tile = BOARD[n];
+      const div = document.createElement('div');
+      div.className = 'tile ' + (tile.type==='question' ? tile.category : (tile.type==='finish' ? 'meta' : 'deco'));
+      div.id = 'tile-'+n;
+      const numSpan = document.createElement('span');
+      numSpan.className = 'num';
+      numSpan.textContent = n;
+      div.appendChild(numSpan);
+      const icon = document.createElement('div');
+      icon.className = 'icon';
+      if(tile.type==='question') icon.textContent = CATEGORY_ICON[tile.category];
+      else if(tile.type==='deco') icon.textContent = tile.icon;
+      else if(tile.type==='finish') icon.textContent = '🏆';
+      div.appendChild(icon);
+      boardEl.appendChild(div);
+    });
+    placeToken();
+  }
+
+  function placeToken(){
+    document.querySelectorAll('.token').forEach(t=>t.remove());
+    const targetId = state.pos===0 ? null : 'tile-'+state.pos;
+    const token = document.createElement('div');
+    token.className = 'token';
+    token.textContent = '🧭';
+    if(targetId){
+      const tileEl = document.getElementById(targetId);
+      if(tileEl) tileEl.appendChild(token);
+    } else {
+      boardEl.insertBefore(token, boardEl.firstChild);
+    }
+  }
+
+  function updateStats(){
+    state.score = Math.round(state.correct / QUESTION_COUNT * 100);
+    livesDisplay.textContent = '❤️'.repeat(Math.max(state.lives,0)) + '🖤'.repeat(Math.max(3-state.lives,0));
+    scoreDisplay.textContent = state.score;
+    posDisplay.textContent = state.pos;
+  }
+
+  function showToast(msg, ms=1600){
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(()=>toastEl.classList.remove('show'), ms);
+  }
+
+  function setBusy(b){
+    state.busy = b;
+    rollBtn.disabled = b;
+  }
+
+  // ---------- DICE / MOVEMENT ----------
+  // The dice is rolled for fun and suspense (classic board-game feel), but
+  // it does NOT change how far the piece moves. Every turn always advances
+  // exactly one square, so every game always passes through exactly
+  // QUESTION_COUNT (30) question tiles — the max score is always a fixed,
+  // predictable 100 points, never left to chance.
+  rollBtn.addEventListener('click', ()=>{
+    if(state.busy) return;
+    setBusy(true);
+    diceEl.classList.add('rolling');
+    let ticks = 0;
+    const ticker = setInterval(()=>{
+      diceEl.textContent = String(1+Math.floor(Math.random()*6));
+      ticks++;
+      if(ticks>8){
+        clearInterval(ticker);
+        diceEl.classList.remove('rolling');
+        diceEl.textContent = '🎲';
+        movePlayer();
+      }
+    }, 80);
+  });
+
+  function movePlayer(){
+    const target = Math.min(state.pos + 1, TOTAL_TILES);
+    animateSteps(state.pos, target, ()=> handleLanding(target));
+  }
+
+  function animateSteps(from, to, done){
+    let cur = from;
+    const step = ()=>{
+      if(cur>=to){ done(); return; }
+      cur++;
+      state.pos = cur;
+      placeToken();
+      updateStats();
+      setTimeout(step, 160);
+    };
+    step();
+  }
+
+  function handleLanding(pos){
+    if(pos>=TOTAL_TILES){
+      state.pos = TOTAL_TILES;
+      placeToken();
+      updateStats();
+      return triggerWin();
+    }
+    const tile = BOARD[pos];
+    if(tile.type==='question'){
+      openQuestion(tile.category);
+      return;
+    }
+    if(tile.type==='deco'){
+      showToast(tile.icon + ' You walk through the jungle...', 700);
+      setTimeout(()=>setBusy(false), 500);
+      return;
+    }
+    setBusy(false);
+  }
+
+  // ---------- QUESTIONS ----------
+  let currentQ = null;
+  function openQuestion(cat){
+    currentQ = drawQuestion(cat);
+    qBadge.className = 'badge ' + cat;
+    qBadge.textContent = CATEGORY_LABEL[cat] + ' ' + CATEGORY_ICON[cat];
+    const mood = currentQ.type.split('-')[1]; // 'aff' | 'neg' | 'int'
+    qMood.className = 'badge mood ' + mood;
+    qMood.textContent = MOOD_LABEL[mood];
+    qScene.textContent = currentQ.scene;
+    qPrompt.textContent = currentQ.prompt;
+    qFeedback.textContent = '';
+    qFeedback.className = 'feedback';
+    qOptions.innerHTML = '';
+    qFillRow.style.display = 'none';
+    qFillInput.value = '';
+    qFillInput.disabled = false;
+
+    if(currentQ.type.startsWith('mc')){
+      currentQ.options.forEach(opt=>{
+        const b = document.createElement('button');
+        b.className = 'opt-btn';
+        b.textContent = opt;
+        b.addEventListener('click', ()=> checkAnswer(opt, b));
+        qOptions.appendChild(b);
+      });
+    } else if(currentQ.type.startsWith('fill')){
+      qFillRow.style.display = 'flex';
+      qFillCheck.onclick = ()=> checkAnswer(qFillInput.value, null);
+      qFillInput.onkeydown = (e)=>{ if(e.key==='Enter') checkAnswer(qFillInput.value, null); };
+    }
+
+    questionOverlay.classList.remove('hidden');
+    setTimeout(()=>qFillInput.focus(), 100);
+  }
+
+  function checkAnswer(given, btnEl){
+    const correctRaw = currentQ.answer;
+    const isCorrect = given.trim().toLowerCase() === correctRaw.trim().toLowerCase();
+
+    if(currentQ.type.startsWith('mc')){
+      document.querySelectorAll('.opt-btn').forEach(b=>{
+        b.disabled = true;
+        if(b.textContent === correctRaw) b.classList.add('correct');
+        else if(b===btnEl) b.classList.add('wrong');
+      });
+    } else {
+      qFillInput.disabled = true;
+    }
+
+    if(isCorrect){
+      state.correct += 1;
+      qFeedback.textContent = 'Correct! 🎉';
+      qFeedback.className = 'feedback ok';
+    } else {
+      state.lives -= 1;
+      qFeedback.textContent = 'Wrong answer. Correct answer: "' + correctRaw + '"';
+      qFeedback.className = 'feedback bad';
+    }
+    updateStats();
+    qFeedback.textContent += '  (Score: ' + state.score + ' / 100)';
+
+    setTimeout(()=>{
+      questionOverlay.classList.add('hidden');
+      if(state.lives<=0){
+        triggerGameOver();
+      } else {
+        setBusy(false);
+      }
+    }, 1700);
+  }
+
+  // ---------- END STATES ----------
+  function triggerWin(){
+    endTitle.textContent = '🏆 You reached the finish!';
+    endText.textContent = 'Final score: ' + state.score + ' / 100 (' + state.correct + ' / ' + QUESTION_COUNT + ' correct). You finished with ' + state.lives + ' life/lives left. Great job practicing there is / there are!';
+    endOverlay.classList.remove('hidden');
+    setBusy(true);
+  }
+
+  function triggerGameOver(){
+    endTitle.textContent = '💀 You have no more lives!';
+    endText.textContent = 'You reached square ' + state.pos + ' with ' + state.score + ' / 100 (' + state.correct + ' / ' + QUESTION_COUNT + ' correct). Try again, you can do it!';
+    endOverlay.classList.remove('hidden');
+    setBusy(true);
+  }
+
+  function resetGame(){
+    state = {pos:0, lives:3, correct:0, score:0, busy:false};
+    pools = {};
+    BOARD = buildBoard(); // fresh shuffled question order every time the game (re)starts
+    diceEl.textContent = '🎲';
+    endOverlay.classList.add('hidden');
+    questionOverlay.classList.add('hidden');
+    renderBoard();
+    updateStats();
+    setBusy(false);
+  }
+
+  restartBtn.addEventListener('click', resetGame);
+  playAgainBtn.addEventListener('click', resetGame);
+
+  // ---------- INIT ----------
+  renderBoard();
+  updateStats();
+
+})();
+</script>
+</body>
+</html>
